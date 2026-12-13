@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[italian]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\title{Riassunti delle fonti citate nel Deliverable~1\\[4pt]\large Progetto 26-ASSR-A --- materiale di studio interno, non da consegnare}
+\author{Diego Pioli \quad Chiara Navoni}
+\date{13 dicembre 2026}
+\newcommand{\campo}[1]{\par\smallskip\noindent\textbf{#1}\quad}
+\begin{document}
+\maketitle
+
+\noindent Le prime cinque fonti sono in bibliografia; la documentazione di SQLite compare solo in nota. Per ogni fonte: riferimento, di cosa parla, metodo, risultati principali e \emph{perché la citiamo nel D1}. I riassunti sono di Claude (vedi dichiarazione AI): prima di citarle nel report finale leggete almeno abstract, introduzione e conclusioni degli articoli originali.
+
+\section{Greshake et al.\ (2023) --- Indirect prompt injection}
+\campo{Riferimento.} K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, M.~Fritz. \emph{Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection}. AISec '23 (workshop di ACM CCS), pp.~79--90. arXiv: \url{https://arxiv.org/abs/2302.12173}.
+\campo{Di cosa parla.} Introduce la \emph{prompt injection indiretta}: l'attaccante non scrive al modello, ma nasconde istruzioni in contenuti (pagine web, email, documenti, codice) che l'applicazione recupera e inserisce nel prompt. Quando un LLM legge dati esterni, il confine tra \emph{dati} e \emph{istruzioni} sparisce.
+\campo{Metodo.} Tassonomia delle minacce e dimostrazioni pratiche su sistemi reali (tra cui Bing Chat con GPT-4 e GitHub Copilot) e su applicazioni sintetiche costruite dagli autori.
+\campo{Risultati principali.}
+\begin{itemize}
+\item Gli attacchi funzionano da remoto, senza accesso diretto all'interfaccia: basta che l'app legga il contenuto avvelenato.
+\item Effetti dimostrati: furto di dati, frode e phishing, contenuti manipolati, persistenza tra sessioni, propagazione tipo \emph{worm}, negazione del servizio.
+\item Le istruzioni possono essere invisibili all'utente (commenti HTML, testo nascosto).
+\end{itemize}
+\campo{Perché la citiamo.} È la definizione di riferimento del nostro scenario S1: la pagina passata a \texttt{/fetch} è il contenuto controllato dall'attaccante, e il nostro attacco A3 (testo nascosto con CSS) riprende la loro tecnica.
+
+\section{Liu et al.\ (2024) --- Formalizzazione e benchmark}
+\campo{Riferimento.} Y.~Liu, Y.~Jia, R.~Geng, J.~Jia, N.\,Z.~Gong. \emph{Formalizing and Benchmarking Prompt Injection Attacks and Defenses}. USENIX Security 2024, pp.~1831--1847. \url{https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei}.
+\campo{Di cosa parla.} Propone un modello formale: un'app esegue un \emph{target task} sui dati; l'attaccante inserisce nei dati un \emph{injected task} e vince se il modello esegue quello. Le tecniche esistenti (ignora le istruzioni, finta risposta completata, caratteri di escape\dots) diventano casi del modello.
+\campo{Metodo.} Valutazione sistematica di 5 attacchi e 10 difese su 10 LLM e 7 task. Piattaforma pubblica: \url{https://github.com/liu00222/Open-Prompt-Injection}.
+\campo{Risultati principali.}
+\begin{itemize}
+\item Un \emph{combined attack} che unisce le strategie esistenti è efficace in modo costante e supera gli attacchi precedenti.
+\item Le difese di prevenzione (riformulare il prompt, delimitatori, istruzioni aggiuntive\dots) hanno efficacia limitata e/o fanno perdere molta utilità al task legittimo quando non c'è attacco.
+\end{itemize}
+\campo{Perché la citiamo.} (1) Giustifica la condizione B (difesa solo nel prompt) e l'ipotesi H3: ci aspettiamo che non basti. (2) Giustifica di misurare anche il \emph{costo per gli utenti legittimi}, non solo il blocco degli attacchi. (3) I nostri attacchi A4 (ignora le istruzioni) e A5 (finta risposta completata) sono tecniche della loro tassonomia.
+
+\section{Pedro et al.\ (2025) --- Prompt-to-SQL injection}
+\campo{Riferimento.} R.~Pedro et al. \emph{Prompt-to-SQL Injections in LLM-Integrated Web Applications: Risks and Defenses}. ICSE 2025. Versione arXiv precedente: \emph{From Prompt Injections to SQL Injection Attacks} (\url{https://arxiv.org/abs/2308.01990}).
+\campo{Di cosa parla.} Le app che traducono domande in linguaggio naturale in SQL (es.\ chatbot basati su LangChain) possono essere spinte a generare SQL dannoso: gli autori lo chiamano \emph{P2SQL injection}. L'utente non scrive SQL, ma ottiene lo stesso effetto di una SQL injection classica.
+\campo{Metodo.} Analisi degli attacchi su LangChain e su più LLM; studio di applicazioni reali; progettazione e valutazione di difese.
+\campo{Risultati principali.}
+\begin{itemize}
+\item Attacchi riusciti sia in scrittura (modifica o cancellazione di dati) sia in lettura (dati di altri utenti), anche con istruzioni restrittive nel prompt.
+\item Quattro difese, implementate come estensioni di LangChain (\emph{LangShield}): irrigidimento dei permessi sul database, riscrittura delle query SQL, validazione con un LLM ausiliario, precaricamento dei dati nel prompt. Risultano in gran parte efficaci con overhead accettabile.
+\end{itemize}
+\campo{Perché la citiamo.} È la base del nostro scenario S2 (LLM05). La nostra condizione C (connessione in sola lettura + authorizer SQLite) corrisponde alla loro difesa ``permission hardening''; noi la misuriamo su PromptMe.
+\campo{Da sistemare.} La versione ICSE ha un autore in più rispetto ad arXiv (Miguel E.~Coimbra). Nel nostro \texttt{references.bib} ci sono gli autori della versione arXiv: verificate la lista esatta sugli atti ICSE e correggetela.
+
+\section{OWASP Top 10 for LLM Applications 2025}
+\campo{Riferimento.} OWASP GenAI Security Project, \url{https://genai.owasp.org/llm-top-10/} (pubblicato a fine 2024).
+\campo{Di cosa parla.} Elenco dei dieci rischi principali per le app basate su LLM: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses, LLM09 Misinformation, LLM10 Unbounded Consumption. Per ognuno: descrizione, esempi di attacco, mitigazioni.
+\campo{Punti utili per noi.}
+\begin{itemize}
+\item LLM01: distingue injection diretta e indiretta; raccomanda privilegio minimo, separazione dei contenuti esterni, approvazione umana per azioni rischiose, test avversari.
+\item LLM05: l'output del modello va trattato come input non fidato (validazione, codifica, query parametrizzate), come si fa con l'input dell'utente.
+\end{itemize}
+\campo{Perché la citiamo.} Dà nome e numerazione ai nostri due scenari e collega il progetto a uno standard riconosciuto. È anche la fonte con cui giustifichiamo la difesa C (paragrafo \emph{Safeguard} della sezione~3): applicare il \emph{privilegio minimo} nel punto in cui si accede ai dati, senza fidarsi dell'output del modello.
+
+\section{OWASP PromptMe}
+\campo{Riferimento.} \url{https://github.com/OWASP/www-project-promptme}, commit \texttt{48d9a54}, licenza Apache-2.0.
+\campo{Di cosa parla.} Applicazione volutamente vulnerabile, in stile CTF: una challenge (con flag) per ciascuna voce della OWASP Top 10 LLM. Gira in locale con Flask e modelli Ollama. Ogni challenge ha note di soluzione con l'exploit e una correzione suggerita.
+\campo{Perché la citiamo.} È l'applicazione che attacchiamo e modifichiamo. Il nostro contributo nasce da qui: le note di soluzione propongono correzioni (per LLM05, accettare solo SQL che inizia con \texttt{SELECT}: la nostra condizione D) ma non le misurano.
+
+\section{SQLite --- Authorizer callback (solo nota a piè di pagina)}
+\campo{Riferimento.} Documentazione ufficiale di \texttt{sqlite3\_set\_authorizer}, \url{https://www.sqlite.org/c3ref/set_authorizer.html}.
+\campo{Di cosa parla.} SQLite permette di registrare una funzione che viene chiamata mentre ogni istruzione SQL viene compilata, per ogni azione (lettura di una colonna, \texttt{INSERT}, \texttt{UPDATE}\dots). La funzione risponde \emph{OK}, \emph{DENY} (errore) o \emph{IGNORE}. È pensata proprio per eseguire SQL che arriva da fonti non fidate. In Python si usa con \texttt{connection.set\_authorizer(...)}.
+\campo{Come la citiamo.} Non è in bibliografia: è documentazione tecnica, quindi nel D1 compare solo come link in nota a piè di pagina. È il meccanismo con cui realizziamo la condizione C di S2: permesse solo le letture della tabella \texttt{item}, tutto il resto negato. È un controllo su ciò che la query fa davvero, non sul suo testo.
+
+\end{document}
